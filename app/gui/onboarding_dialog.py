@@ -81,7 +81,28 @@ class OnboardingDialog(QDialog):
 
         self._build_ui()
         self._load_initial_values()
-        self._show_page(0)
+
+        state = self.store.load_ui_state()
+        start_page = int(
+            state.get(
+                "onboarding_v016_step",
+                0,
+            )
+            or 0
+        )
+
+        if not self._youtube_verified_key:
+            start_page = 0
+
+        self._show_page(
+            max(
+                0,
+                min(
+                    2,
+                    start_page,
+                ),
+            )
+        )
 
     # ------------------------------------------------------------------
     # UI
@@ -334,9 +355,29 @@ class OnboardingDialog(QDialog):
         return page
 
     def _load_initial_values(self) -> None:
-        self.api_key_edit.setText(
+        saved_api_key = (
             self.store.load_youtube_api_key()
         )
+        self.api_key_edit.setText(
+            saved_api_key
+        )
+
+        state = self.store.load_ui_state()
+        if (
+            saved_api_key
+            and state.get(
+                "onboarding_v016_youtube_verified"
+            )
+        ):
+            self._youtube_verified_key = (
+                saved_api_key
+            )
+            self.youtube_status.setText(
+                "✓ Verificada anteriormente."
+            )
+            self.youtube_status.setStyleSheet(
+                "color: #2e8b57;"
+            )
 
         self.ollama_url_edit.setText(
             self.preferences.ollama_base_url
@@ -423,6 +464,15 @@ class OnboardingDialog(QDialog):
             )
             return
 
+        state = self.store.load_ui_state()
+        state[
+            "onboarding_v016_youtube_verified"
+        ] = True
+        state[
+            "onboarding_v016_step"
+        ] = 1
+        self.store.save_ui_state(state)
+
         self._show_page(1)
 
     def _leave_ai_step(self) -> None:
@@ -495,6 +545,9 @@ class OnboardingDialog(QDialog):
         state["use_ai"] = (
             choice != "later"
         )
+        state[
+            "onboarding_v016_step"
+        ] = 2
         self.store.save_ui_state(state)
 
         self._show_page(2)
