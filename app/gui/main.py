@@ -121,6 +121,18 @@ class MainWindow(QMainWindow):
         ):
             return
 
+        # If a persistent API key already exists, onboarding has effectively
+        # been completed even if the UI flag was lost.
+        if self._settings_store.load_youtube_api_key():
+            state[
+                "onboarding_v015_done"
+            ] = True
+
+            self._settings_store.save_ui_state(
+                state
+            )
+            return
+
         dialog = OnboardingDialog(
             parent=self
         )
