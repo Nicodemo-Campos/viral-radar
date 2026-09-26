@@ -109,6 +109,11 @@ External Ollama remains supported.
 
 ## Project status
 
-V0.15.3 is the Windows packaging/API-persistence stage.
+V0.15.3 is the stable Windows packaging/API-persistence baseline.
 
-The next milestone is **V0.16 Release Candidate**, focused on hardening and clean-machine testing rather than major new features.
+Work toward **V0.16 Release Candidate** has started with a guided three-step
+first-run wizard: verify YouTube, choose/configure local AI, and review the
+initial setup before entering the app.
+
+The remaining V0.16 work is focused on hardening, automated checks and
+clean-machine testing rather than major new features.
