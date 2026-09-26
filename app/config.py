@@ -386,11 +386,23 @@ class SettingsStore:
                 else:
                     delete_youtube_api_key()
 
+                # Remove any credential left by the old keyring backend.
+                # Otherwise clearing the native credential could make the
+                # legacy value appear again on the next launch.
+                try:
+                    keyring = self._keyring_module()
+                    keyring.delete_password(
+                        KEYRING_SERVICE,
+                        KEYRING_YOUTUBE_USER,
+                    )
+                except Exception:
+                    pass
+
                 return
 
             except Exception as native_exc:
                 # Compatibility fallback for unusual Windows policies or
-                # previously stored keyring credentials.
+                # systems where the native Credential Manager call fails.
                 try:
                     keyring = self._keyring_module()
 
