@@ -74,3 +74,52 @@ def test_settings_store_saves_with_native_windows_credentials(
     )
 
     assert captured["value"] == "api-test-key"
+
+
+def test_windows_save_clears_legacy_keyring_credential(
+    tmp_path,
+    monkeypatch,
+):
+    store = SettingsStore(
+        config_dir=tmp_path
+    )
+
+    deleted = []
+
+    class LegacyKeyring:
+        @staticmethod
+        def delete_password(
+            service,
+            username,
+        ):
+            deleted.append(
+                (service, username)
+            )
+
+    monkeypatch.setattr(
+        config.os,
+        "name",
+        "nt",
+        raising=False,
+    )
+    monkeypatch.setattr(
+        windows_credentials,
+        "write_youtube_api_key",
+        lambda value: None,
+    )
+    monkeypatch.setattr(
+        store,
+        "_keyring_module",
+        lambda: LegacyKeyring,
+    )
+
+    store.save_youtube_api_key(
+        "api-test-key"
+    )
+
+    assert deleted == [
+        (
+            config.KEYRING_SERVICE,
+            config.KEYRING_YOUTUBE_USER,
+        )
+    ]
