@@ -135,6 +135,7 @@ class MainWindow(QMainWindow):
 
         dialog = OnboardingDialog(
             store=self._settings_store,
+            initial_profile=self._selected_profile(),
             parent=self,
         )
 
@@ -164,6 +165,24 @@ class MainWindow(QMainWindow):
             self._settings_store
             .load_preferences()
         )
+
+        use_ai = bool(
+            self._settings_store
+            .load_ui_state()
+            .get(
+                "use_ai",
+                True,
+            )
+        )
+        self.llm_checkbox.blockSignals(True)
+        self.llm_checkbox.setChecked(
+            use_ai
+        )
+        self.llm_checkbox.blockSignals(False)
+        self.force_llm_checkbox.setEnabled(
+            use_ai
+        )
+
         self._update_ai_engine_label()
 
     # ------------------------------------------------------------------
