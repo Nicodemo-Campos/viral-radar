@@ -122,8 +122,15 @@ class MainWindow(QMainWindow):
             return
 
         # Existing installations that already have a persistent API key do
-        # not need to see the new first-run wizard after an upgrade.
-        if self._settings_store.load_youtube_api_key():
+        # not need to see the new first-run wizard after an upgrade. A wizard
+        # that was already started is different: it must resume even if step 1
+        # saved the key before the user chose an AI option.
+        if (
+            self._settings_store.load_youtube_api_key()
+            and not state.get(
+                "onboarding_v016_started"
+            )
+        ):
             state[
                 "onboarding_v016_done"
             ] = True
@@ -132,6 +139,13 @@ class MainWindow(QMainWindow):
                 state
             )
             return
+
+        state[
+            "onboarding_v016_started"
+        ] = True
+        self._settings_store.save_ui_state(
+            state
+        )
 
         dialog = OnboardingDialog(
             store=self._settings_store,
@@ -156,6 +170,9 @@ class MainWindow(QMainWindow):
         state[
             "onboarding_v016_done"
         ] = True
+        state[
+            "onboarding_v016_started"
+        ] = False
 
         self._settings_store.save_ui_state(
             state
