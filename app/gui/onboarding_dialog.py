@@ -53,12 +53,18 @@ class OnboardingDialog(QDialog):
         self,
         *,
         store: SettingsStore | None = None,
+        initial_profile: str | None = None,
         parent=None,
     ):
         super().__init__(parent)
 
         self.store = store or SettingsStore()
         self.preferences = self.store.load_preferences()
+        self.initial_profile = (
+            initial_profile.strip()
+            if initial_profile
+            else ""
+        )
 
         self._thread: QThread | None = None
         self._worker: AsyncWorker | None = None
@@ -484,6 +490,13 @@ class OnboardingDialog(QDialog):
             self.preferences = preferences
 
         self._ai_choice = choice
+
+        state = self.store.load_ui_state()
+        state["use_ai"] = (
+            choice != "later"
+        )
+        self.store.save_ui_state(state)
+
         self._show_page(2)
 
     # ------------------------------------------------------------------
@@ -821,11 +834,20 @@ class OnboardingDialog(QDialog):
             self.ready_ai.setStyleSheet("color: #777;")
 
         profiles = list_profiles()
-        self.ready_profile.setText(
-            profiles[0]
-            if profiles
-            else "Sin perfiles disponibles"
+        profile = (
+            self.initial_profile
+            if self.initial_profile in profiles
+            else (
+                "programming"
+                if "programming" in profiles
+                else (
+                    profiles[0]
+                    if profiles
+                    else "Sin perfiles disponibles"
+                )
+            )
         )
+        self.ready_profile.setText(profile)
 
     def closeEvent(self, event) -> None:
         if self._thread_running():
