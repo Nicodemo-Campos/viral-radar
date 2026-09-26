@@ -1,137 +1,114 @@
-# Viral Radar — V0
+# Viral Radar
 
-Motor modular para descubrir contenido short-form con señales de viralidad y filtrarlo según perfiles temáticos.
+Desktop app for discovering emerging YouTube Shorts opportunities with trend scoring, niche relevance and optional local AI.
 
-## Qué hace esta V0
+Current version: **V0.15.3**
 
-1. Carga un perfil YAML (`programming`, `drawing`, etc.).
-2. Busca candidatos con YouTube Data API.
-3. Obtiene estadísticas y datos del canal en lotes.
-4. Filtra videos por duración (por defecto <= 180 s).
-5. Calcula un `Viral Score` heurístico de 0 a 100.
-6. Opcionalmente pregunta a Ollama qué tan relevante es cada video para el perfil.
-7. Calcula un `Opportunity Score`.
-8. Guarda videos, snapshots de métricas y análisis en SQLite.
+## What it does
 
-## Filosofía
+Viral Radar discovers candidate videos from YouTube, stores metric snapshots in SQLite, calculates viral/trend signals and optionally uses local AI to estimate niche relevance.
 
-- `Viral Score`: independiente del nicho.
-- `Niche Score`: independiente de la viralidad.
-- `Opportunity Score`: combinación de ambos.
-- `Channel Fit Score`: reservado para una fase posterior, cuando existan datos de tus propios canales.
-- YouTube es un proveedor. El núcleo no depende de YouTube.
+Main capabilities:
 
-## Importante sobre Shorts
+- YouTube discovery with quota-safe local caching.
+- Viral, Live Viral, Niche and Opportunity scores.
+- Snapshot-based real velocity and acceleration.
+- Desktop GUI with filters, scheduler, session history and video detail charts.
+- Editable niche profiles stored as YAML.
+- AI provider abstraction with external Ollama or integrated GGUF via llama.cpp.
+- Intelligent semantic-analysis cache separated by provider/model/profile/prompt fingerprint.
+- Diagnostics, rotating logs and SQLite backups.
+- Windows packaging with PyInstaller + Inno Setup.
+- Optional Qwen3 1.7B GGUF download; the model is not bundled in the installer.
 
-La API de búsqueda de YouTube permite `videoDuration=short`, pero eso significa **menos de 4 minutos**, no "Short" como tipo formal. Esta V0 vuelve a filtrar por duración real y usa `max_duration_seconds: 180`.
+## Security and local data
 
-Aun así, un video horizontal de menos de 3 minutos podría entrar como candidato porque la Data API pública no expone una bandera universal `isShort`.
+The release build does **not** embed a YouTube API key.
 
-## Instalación
+On Windows, the API key is stored in **Windows Credential Manager**. It is not written to:
 
-```bash
-python -m venv .venv
+- the executable,
+- the installer,
+- `.env`,
+- `settings.json`,
+- or `viral.db`.
+
+Mutable application data lives under:
+
+```text
+%LOCALAPPDATA%\ViralRadar\
+├── settings.json
+├── data\viral.db
+├── profiles\
+├── models\
+├── logs\
+└── backups\
 ```
 
-Linux/macOS:
+## Development
 
-```bash
-source .venv/bin/activate
-```
-
-Windows PowerShell:
+Python 3.12+ is supported.
 
 ```powershell
-.venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+pip install -r requirements-gui.txt
+pip install -r requirements-v0.11.txt
 ```
 
-Instalar:
-
-```bash
-pip install -e .
-```
-
-Copiar configuración:
-
-```bash
-cp .env.example .env
-```
-
-En Windows:
+For development-only environment variables:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edita `.env` y coloca tu `YOUTUBE_API_KEY`.
+Then edit `.env` and add your own YouTube API key if you want to run the source version without using the GUI settings flow.
 
-## Comandos
+Run the GUI:
 
-Ver perfiles:
-
-```bash
-python -m app.main profiles
+```powershell
+python run_gui.py
 ```
 
-Buscar programación sin LLM:
+Run tests:
 
-```bash
-python -m app.main search programming --limit 30
+```powershell
+pytest -q
 ```
 
-Buscar y además analizar los mejores candidatos con Ollama:
+## Windows build
 
-```bash
-python -m app.main search programming --limit 30 --with-llm
+Build the application:
+
+```powershell
+.\BUILD_EXE.cmd
 ```
 
-Otro perfil:
+Build the Inno Setup installer:
 
-```bash
-python -m app.main search drawing --limit 30 --with-llm
+```powershell
+.\BUILD_INSTALLER.cmd
 ```
 
-## Añadir un nicho nuevo
+Or build both:
 
-Crea, por ejemplo:
-
-`profiles/history.yaml`
-
-```yaml
-name: history
-description: >
-  Historia, arqueología, civilizaciones antiguas y curiosidades históricas.
-
-keywords:
-  - history
-  - ancient history
-  - archaeology
-  - roman empire
-
-exclude_keywords:
-  - alternate history game
-
-languages:
-  - en
-  - es
-
-published_within_hours: 168
-max_duration_seconds: 180
-min_views: 3000
-viral_score_min: 55
-niche_score_min: 70
-llm_candidate_limit: 15
+```powershell
+.\BUILD_ALL.cmd
 ```
 
-No hay que modificar Python.
+The build audit rejects accidental inclusion of `.env`, `settings.json`, `viral.db` and GGUF model files.
 
-## Próximas fases
+## Integrated AI
 
-- Snapshots automáticos y cálculo de aceleración real.
-- Baselines por canal/nicho para detectar outliers con mayor precisión.
-- FastAPI.
-- Dashboard.
-- YouTube Analytics de tus propios canales.
-- `Channel Fit Score`.
-- Integración Open WebUI / MCP.
-- Otros `PlatformProvider`.
+The Windows installer may include the llama.cpp runtime, but **does not bundle the GGUF model**.
+
+From Viral Radar settings the user can optionally download the recommended Qwen3 1.7B Q4_K_M model. Downloads use a temporary `.part` file and SHA-256 verification before the final GGUF is activated.
+
+External Ollama remains supported.
+
+## Project status
+
+V0.15.3 is the Windows packaging/API-persistence stage.
+
+The next milestone is **V0.16 Release Candidate**, focused on hardening and clean-machine testing rather than major new features.

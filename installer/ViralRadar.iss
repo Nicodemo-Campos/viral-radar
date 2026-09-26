@@ -1,5 +1,5 @@
 #define MyAppName "Viral Radar"
-#define MyAppVersion "0.15.0"
+#define MyAppVersion "0.15.3"
 #define MyAppPublisher "Viral Radar"
 #define MyAppExeName "ViralRadar.exe"
 
