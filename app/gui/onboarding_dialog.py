@@ -386,14 +386,45 @@ class OnboardingDialog(QDialog):
             self.preferences.ollama_model
         )
 
-        if self.preferences.ai_provider == "embedded":
+        saved_choice = str(
+            state.get(
+                "onboarding_v016_ai_choice",
+                "",
+            )
+        )
+
+        if saved_choice == "embedded":
             self.embedded_radio.setChecked(True)
-        elif self.preferences.ai_provider == "ollama":
-            # Integrated AI is the recommended first-run path even when the
-            # untouched default preference still says Ollama.
-            self.embedded_radio.setChecked(True)
-        else:
+            self._ai_choice = "embedded"
+        elif saved_choice == "ollama":
+            self.ollama_radio.setChecked(True)
+            self._ai_choice = "ollama"
+
+            if int(
+                state.get(
+                    "onboarding_v016_step",
+                    0,
+                )
+                or 0
+            ) >= 2:
+                self._ollama_verified = (
+                    self.ollama_url_edit.text().strip().rstrip("/"),
+                    self.ollama_model_edit.text().strip(),
+                )
+                self.ollama_status.setText(
+                    "✓ Verificado anteriormente."
+                )
+                self.ollama_status.setStyleSheet(
+                    "color: #2e8b57;"
+                )
+        elif saved_choice == "later":
             self.later_radio.setChecked(True)
+            self._ai_choice = "later"
+        else:
+            # Integrated AI is the recommended path for a new installation,
+            # even though the legacy default preference is Ollama.
+            self.embedded_radio.setChecked(True)
+            self._ai_choice = "embedded"
 
         self._refresh_integrated_status()
         self._refresh_ai_visibility()
@@ -545,6 +576,9 @@ class OnboardingDialog(QDialog):
         state["use_ai"] = (
             choice != "later"
         )
+        state[
+            "onboarding_v016_ai_choice"
+        ] = choice
         state[
             "onboarding_v016_step"
         ] = 2
