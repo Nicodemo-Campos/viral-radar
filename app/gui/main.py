@@ -117,15 +117,15 @@ class MainWindow(QMainWindow):
         )
 
         if state.get(
-            "onboarding_v015_done"
+            "onboarding_v016_done"
         ):
             return
 
-        # If a persistent API key already exists, onboarding has effectively
-        # been completed even if the UI flag was lost.
+        # Existing installations that already have a persistent API key do
+        # not need to see the new first-run wizard after an upgrade.
         if self._settings_store.load_youtube_api_key():
             state[
-                "onboarding_v015_done"
+                "onboarding_v016_done"
             ] = True
 
             self._settings_store.save_ui_state(
@@ -134,16 +134,26 @@ class MainWindow(QMainWindow):
             return
 
         dialog = OnboardingDialog(
-            parent=self
+            store=self._settings_store,
+            parent=self,
         )
-        dialog.exec()
+
+        result = dialog.exec()
+
+        # Closing "Salir por ahora" intentionally leaves onboarding pending,
+        # so it appears again on the next launch.
+        if (
+            result
+            != QDialog.DialogCode.Accepted
+        ):
+            return
 
         state = (
             self._settings_store
             .load_ui_state()
         )
         state[
-            "onboarding_v015_done"
+            "onboarding_v016_done"
         ] = True
 
         self._settings_store.save_ui_state(
