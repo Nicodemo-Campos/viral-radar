@@ -219,8 +219,8 @@ class SettingsDialog(QDialog):
         youtube_form.addRow("Estado:", row)
 
         note = QLabel(
-            "La API key se guarda con keyring / "
-            "Administrador de credenciales de Windows."
+            "En Windows, la API key se guarda en Windows Credential Manager; "
+            "no se escribe en settings.json ni en la base de datos."
         )
         note.setWordWrap(True)
         note.setStyleSheet("color: #777;")
@@ -337,9 +337,10 @@ class SettingsDialog(QDialog):
         embedded_form.addRow("Estado:", row)
 
         note = QLabel(
-            "V0.14 ejecuta llama-server como proceso privado de Viral Radar. "
-            "En V0.15 el instalador colocará runtime + GGUF automáticamente; "
-            "también se autodetectan ./runtime y ./models."
+            "Viral Radar ejecuta llama-server como proceso privado. "
+            "El instalador puede incluir el runtime, pero el modelo GGUF "
+            "se descarga por separado cuando lo quieras usar. "
+            "También se autodetectan ./runtime y modelos administrados."
         )
         note.setWordWrap(True)
         note.setStyleSheet("color: #777;")

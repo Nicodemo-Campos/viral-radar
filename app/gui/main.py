@@ -117,15 +117,22 @@ class MainWindow(QMainWindow):
         )
 
         if state.get(
-            "onboarding_v015_done"
+            "onboarding_v016_done"
         ):
             return
 
-        # If a persistent API key already exists, onboarding has effectively
-        # been completed even if the UI flag was lost.
-        if self._settings_store.load_youtube_api_key():
+        # Existing installations that already have a persistent API key do
+        # not need to see the new first-run wizard after an upgrade. A wizard
+        # that was already started is different: it must resume even if step 1
+        # saved the key before the user chose an AI option.
+        if (
+            self._settings_store.load_youtube_api_key()
+            and not state.get(
+                "onboarding_v016_started"
+            )
+        ):
             state[
-                "onboarding_v015_done"
+                "onboarding_v016_done"
             ] = True
 
             self._settings_store.save_ui_state(
@@ -133,18 +140,39 @@ class MainWindow(QMainWindow):
             )
             return
 
-        dialog = OnboardingDialog(
-            parent=self
+        state[
+            "onboarding_v016_started"
+        ] = True
+        self._settings_store.save_ui_state(
+            state
         )
-        dialog.exec()
+
+        dialog = OnboardingDialog(
+            store=self._settings_store,
+            initial_profile=self._selected_profile(),
+            parent=self,
+        )
+
+        result = dialog.exec()
+
+        # Closing "Salir por ahora" intentionally leaves onboarding pending,
+        # so it appears again on the next launch.
+        if (
+            result
+            != QDialog.DialogCode.Accepted
+        ):
+            return
 
         state = (
             self._settings_store
             .load_ui_state()
         )
         state[
-            "onboarding_v015_done"
+            "onboarding_v016_done"
         ] = True
+        state[
+            "onboarding_v016_started"
+        ] = False
 
         self._settings_store.save_ui_state(
             state
@@ -154,6 +182,24 @@ class MainWindow(QMainWindow):
             self._settings_store
             .load_preferences()
         )
+
+        use_ai = bool(
+            self._settings_store
+            .load_ui_state()
+            .get(
+                "use_ai",
+                True,
+            )
+        )
+        self.llm_checkbox.blockSignals(True)
+        self.llm_checkbox.setChecked(
+            use_ai
+        )
+        self.llm_checkbox.blockSignals(False)
+        self.force_llm_checkbox.setEnabled(
+            use_ai
+        )
+
         self._update_ai_engine_label()
 
     # ------------------------------------------------------------------
