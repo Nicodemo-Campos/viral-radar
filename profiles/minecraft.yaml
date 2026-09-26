@@ -1,0 +1,26 @@
+name: minecraft
+description: Gameplay de minecraft, videos de minecraft, construcciones.
+search_queries:
+- minecraft
+- minecraft construccion
+- redstone
+- minecraft commands
+topic_signals:
+- gameplay
+keywords: []
+exclude_keywords:
+- cheat codes
+- promo codes
+- roblox hacks
+languages:
+- en
+- es
+regions:
+- us
+published_within_hours: 72
+max_duration_seconds: 180
+min_views: 500
+viral_score_min: 0.0
+niche_score_min: 65.0
+llm_candidate_limit: 25
+max_search_queries_per_run: 5

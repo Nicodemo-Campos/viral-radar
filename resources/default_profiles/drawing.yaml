@@ -1,0 +1,30 @@
+name: drawing
+
+description: >
+  Dibujo tradicional y digital, ilustración, sketching, concept art,
+  técnicas artísticas, procesos de dibujo y aprendizaje artístico.
+
+keywords:
+  - drawing
+  - sketching
+  - digital art
+  - illustration
+  - concept art
+  - drawing tutorial
+  - art process
+  - procreate
+
+exclude_keywords:
+  - ai generated art
+  - roblox drawing
+
+languages:
+  - en
+  - es
+
+published_within_hours: 168
+max_duration_seconds: 180
+min_views: 2000
+viral_score_min: 52
+niche_score_min: 70
+llm_candidate_limit: 15

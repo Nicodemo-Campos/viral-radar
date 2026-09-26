@@ -1,0 +1,48 @@
+name: programming
+description: Programación y desarrollo de software para personas interesadas en crear proyectos, aprender tecnologías, herramientas para developers, automatización y mejorar como programadores.
+search_queries:
+- python programming
+- python coding project
+- javascript programming
+- coding projects
+- programming tips
+- software developer
+- software engineering
+- developer tools
+- open source developer
+- web development
+- coding challenge
+- AI programming
+topic_signals:
+- programming
+- software development
+- python
+- javascript
+- typescript
+- web development
+- backend
+- frontend
+- APIs
+- GitHub
+- open source
+- developer tools
+- software engineering
+- coding projects
+- automation
+keywords: []
+exclude_keywords:
+- cheat codes
+- promo codes
+- roblox hacks
+- minecraft commands
+languages:
+- en
+- es
+regions: []
+published_within_hours: 24
+max_duration_seconds: 180
+min_views: 500
+viral_score_min: 0.0
+niche_score_min: 65.0
+llm_candidate_limit: 25
+max_search_queries_per_run: 5

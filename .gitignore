@@ -1,51 +1,6 @@
-# Viral Radar — local/private files
-
-# Secrets
 .env
-.env.*
-!.env.example
-settings.json
-*.key
-*.pem
-
-# Python
 .venv/
-venv/
 __pycache__/
-*.py[cod]
+*.pyc
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Local application data
-data/
-logs/
-backups/
-*.db
-*.sqlite
-*.sqlite3
-
-# AI models / runtimes
-models/
-runtime/
-*.gguf
-
-# Build artifacts
-dist/
-build/pyinstaller-work/
-installer/output/
-*.spec.bak
-
-# IDE / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Temporary files
-*.tmp
-*.part
-*.log
+data/*.db

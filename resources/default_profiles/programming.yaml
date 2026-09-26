@@ -1,0 +1,37 @@
+name: programming
+
+description: >
+  Programación, desarrollo de software, herramientas para developers,
+  automatización, inteligencia artificial aplicada a programación,
+  tutoriales, proyectos y retos de coding.
+
+keywords:
+  - programming
+  - coding
+  - python
+  - javascript
+  - software developer
+  - coding challenge
+  - ai coding
+  - developer tools
+
+exclude_keywords:
+  - roblox scripts
+  - minecraft commands
+
+languages:
+  - en
+  - es
+
+regions:
+  - US
+  - ES
+  - MX
+  - AR
+
+published_within_hours: 72
+max_duration_seconds: 180
+min_views: 3000
+viral_score_min: 55
+niche_score_min: 70
+llm_candidate_limit: 15
