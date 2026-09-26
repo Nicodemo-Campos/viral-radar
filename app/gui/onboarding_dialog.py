@@ -565,15 +565,20 @@ class OnboardingDialog(QDialog):
             )
             self.runtime_status.setStyleSheet("color: #2e8b57;")
 
-        if model_is_installed():
-            path = managed_model_path()
-            size_gb = path.stat().st_size / 1024**3
+        model = resolve_gguf_model(
+            self.preferences.embedded_model_path
+        )
+
+        if model is not None:
+            size_gb = model.stat().st_size / 1024**3
             self.model_status.setText(
-                f"✓ Instalado · {size_gb:.2f} GB"
+                f"✓ {model.name} · {size_gb:.2f} GB"
             )
             self.model_status.setStyleSheet("color: #2e8b57;")
             self.download_model_button.setText(
                 "Verificar / volver a descargar"
+                if model == managed_model_path()
+                else "Descargar Qwen3 recomendado"
             )
         else:
             self.model_status.setText(
@@ -648,7 +653,10 @@ class OnboardingDialog(QDialog):
                     self.preferences.embedded_runtime_path
                 )
                 is not None
-                and model_is_installed()
+                and resolve_gguf_model(
+                    self.preferences.embedded_model_path
+                )
+                is not None
             )
 
         self.next_button.setEnabled(
