@@ -334,6 +334,23 @@ class SettingsStore:
         return keyring
 
     def load_youtube_api_key(self) -> str:
+        # Windows: use Credential Manager through the native WinAPI first.
+        # This avoids relying on dynamic keyring backend discovery inside
+        # PyInstaller builds. keyring remains as a compatibility fallback.
+        if os.name == "nt":
+            try:
+                from app.security.windows_credentials import (
+                    read_youtube_api_key,
+                )
+
+                value = read_youtube_api_key()
+
+                if value:
+                    return value.strip()
+
+            except Exception:
+                pass
+
         try:
             keyring = self._keyring_module()
             value = keyring.get_password(
@@ -353,8 +370,54 @@ class SettingsStore:
         self,
         api_key: str,
     ) -> None:
-        keyring = self._keyring_module()
         api_key = api_key.strip()
+
+        if os.name == "nt":
+            try:
+                from app.security.windows_credentials import (
+                    delete_youtube_api_key,
+                    write_youtube_api_key,
+                )
+
+                if api_key:
+                    write_youtube_api_key(
+                        api_key
+                    )
+                else:
+                    delete_youtube_api_key()
+
+                return
+
+            except Exception as native_exc:
+                # Compatibility fallback for unusual Windows policies or
+                # previously stored keyring credentials.
+                try:
+                    keyring = self._keyring_module()
+
+                    if api_key:
+                        keyring.set_password(
+                            KEYRING_SERVICE,
+                            KEYRING_YOUTUBE_USER,
+                            api_key,
+                        )
+                    else:
+                        try:
+                            keyring.delete_password(
+                                KEYRING_SERVICE,
+                                KEYRING_YOUTUBE_USER,
+                            )
+                        except Exception:
+                            pass
+
+                    return
+
+                except Exception:
+                    raise RuntimeError(
+                        "No pude guardar la API key en Windows "
+                        "Credential Manager."
+                    ) from native_exc
+
+        keyring = self._keyring_module()
 
         if api_key:
             try:
@@ -376,7 +439,6 @@ class SettingsStore:
                 KEYRING_YOUTUBE_USER,
             )
         except Exception:
-            # Si no existía una credencial no es un error grave.
             pass
 
     def youtube_api_key_source(self) -> str:
