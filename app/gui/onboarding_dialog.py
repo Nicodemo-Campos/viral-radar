@@ -521,6 +521,7 @@ class OnboardingDialog(QDialog):
 
     def _test_youtube(self) -> None:
         api_key = self.api_key_edit.text().strip()
+        self._youtube_verified_key = ""
         self._run_check(
             "youtube",
             api_key,
@@ -614,6 +615,7 @@ class OnboardingDialog(QDialog):
     def _test_ollama(self) -> None:
         url = self.ollama_url_edit.text().strip().rstrip("/")
         model = self.ollama_model_edit.text().strip()
+        self._ollama_verified = None
 
         self._run_check(
             "ollama",
